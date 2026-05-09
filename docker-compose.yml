@@ -1,0 +1,26 @@
+version: '3.8'
+services:
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: casdoor
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql:/var/lib/mysql
+
+  casdoor:
+    image: casbin/casdoor:v1.652.0
+    restart: always
+    depends_on:
+      - db
+    environment:
+      - RUNNING_IN_DOCKER=true
+      - DRIVER_NAME=mysql
+      - DATA_SOURCE_NAME=root:root@tcp(db:3306)/
+      - DB_NAME=casdoor
+      - ENDPOINT=http://localhost:8000
+    ports:
+      - "8000:8000"
